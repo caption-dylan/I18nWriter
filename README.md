@@ -28,6 +28,12 @@ chmod +x build_dmg.sh
 ./build_dmg.sh
 ```
 
-The output files (`I18nWriter.dmg` and `I18nWriter.zip`) will be located in the `Dist/` folder.
+All packaging outputs are located in `Dist/`:
+
+- `Dist/I18nWriter.app`
+- `Dist/I18nWriter.dmg`
+- `Dist/I18nWriter.zip`
+
+Each packaging run uses an isolated `Dist/.packaging.*` working directory for the Swift build, staging, temporary disk image, mount point and icon script. It is removed automatically on exit (unless the temporary volume cannot be detached safely). A successful run also removes the legacy generated `I18nWriter.app` from the project root.
 
 Generated app and archives are not tracked. Run the packaging script on macOS to regenerate them.
