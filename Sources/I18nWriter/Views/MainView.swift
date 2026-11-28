@@ -106,6 +106,8 @@ struct SidebarButton: View {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(isSelected ? Color.primary.opacity(0.09) : (isHovered ? Color.primary.opacity(0.05) : Color.clear))
             )
+            // Plain buttons otherwise only hit-test their visible content.
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
