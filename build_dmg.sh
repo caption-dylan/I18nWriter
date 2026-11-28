@@ -133,8 +133,14 @@ hdiutil convert "$TEMP_DMG" \
 echo "===================================="
 echo "Set DMG Icon"
 echo "===================================="
+# Rez resolves the resource payload relative to its input/search directory.
+# Keep the resource script and its icon together and run from that directory.
+cp "$PROJECT_DIR/AppIcon.icns" "$WORK_DIR/AppIcon.icns"
 printf '%s\n' 'read '"'"'icns'"'"' (-16455) "AppIcon.icns";' > "$ICON_SCRIPT"
-/usr/bin/Rez -append "$ICON_SCRIPT" -o "$DMG_PATH"
+(
+    cd "$WORK_DIR"
+    /usr/bin/Rez -append "icon.r" -o "$APP_NAME.dmg"
+)
 /usr/bin/SetFile -a C "$DMG_PATH"
 
 echo "===================================="
