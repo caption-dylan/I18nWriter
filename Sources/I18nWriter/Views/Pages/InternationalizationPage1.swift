@@ -11,8 +11,6 @@ struct InternationalizationPage1: View {
     @State private var logs: [LogItem] = []
     @State private var isApplying = false
     
-    @State private var showTemplatePopup = false
-    @State private var showLangsPopup = false
     
     @State private var showAlert = false
     @State private var alertMessage = ""
@@ -41,18 +39,7 @@ struct InternationalizationPage1: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.regular)
-                    
-                    Button(action: { showTemplatePopup = true }) {
-                        Label("设置模板", systemImage: "text.quote")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
-                    
-                    Button(action: { showLangsPopup = true }) {
-                        Label("设置语言", systemImage: "globe")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
+
                 }
                 
                 if !generatedPrompt.isEmpty {
@@ -86,13 +73,14 @@ struct InternationalizationPage1: View {
                             .disabled(logs.isEmpty)
                             
                             Button(action: {
-                                projectPath = ""
                                 contentInput = ""
                                 generatedPrompt = ""
                                 translationInput = ""
                                 logs = []
+                                alertMessage = ""
+                                showAlert = false
                             }) {
-                                Label("全部重置", systemImage: "trash")
+                                Label("清空数据", systemImage: "trash")
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.regular)
@@ -111,10 +99,6 @@ struct InternationalizationPage1: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
             .padding(.top, 24)
-        }
-        .sheet(isPresented: $showTemplatePopup) { SettingsPopup(title: "编辑提示词模板", text: $promptTemplate) }
-        .sheet(isPresented: $showLangsPopup) {
-            SettingsPopup(title: "编辑目标语言 (JSON)", text: $targetLanguages, placeholder: "输入语言名称与代码的 JSON 配置")
         }
         .alert(isPresented: $showAlert) {
             Alert(title: Text("提示"), message: Text(alertMessage), dismissButton: .default(Text("确定")))

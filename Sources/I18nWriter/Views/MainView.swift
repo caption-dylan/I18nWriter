@@ -1,30 +1,32 @@
 import SwiftUI
 
 enum PageType: String, CaseIterable, Identifiable {
-    case individual = "选择项目翻译"
+    case individual = "选择项目目录翻译"
     case directory = "选择目录翻译"
     case specific = "提取合成"
+    case settings = "设置"
     
     var id: String { self.rawValue }
     
     var icon: String {
         switch self {
-        case .individual: return "doc.text"
+        case .individual: return "folder.fill"
         case .directory: return "folder"
         case .specific: return "doc.text.magnifyingglass"
+        case .settings: return "gearshape"
         }
     }
 }
 
 struct MainView: View {
-    @State private var selectedPage: PageType? = .individual
+    @State private var selectedPage: PageType = .individual
     
     var body: some View {
-        NavigationSplitView {
+        HStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("switchNative")
+                        Text("I18nWriter")
                             .font(.system(size: 16, weight: .semibold))
                         Text("本地化文件工作台")
                             .font(.system(size: 12))
@@ -51,26 +53,30 @@ struct MainView: View {
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 240)
-        } detail: {
-            Group {
-                if let selectedPage = selectedPage {
-                    switch selectedPage {
-                    case .individual:
-                        InternationalizationPage()
-                    case .directory:
-                        InternationalizationPage1()
-                    case .specific:
-                        InternationalizationPage2()
-                    }
-                } else {
-                    EmptyView()
-                }
+            .frame(width: 220)
+            .frame(maxHeight: .infinity)
+            .background(Color(nsColor: .controlBackgroundColor))
+
+            Divider()
+
+            // Keep each page mounted so opening Settings does not discard a translation draft.
+            ZStack {
+                pageContent(.individual) { InternationalizationPage() }
+                pageContent(.directory) { InternationalizationPage1() }
+                pageContent(.specific) { InternationalizationPage2() }
+                pageContent(.settings) { SettingsPage() }
             }
             .frame(minWidth: 560, maxWidth: .infinity, minHeight: 400, maxHeight: .infinity)
-            .navigationTitle(selectedPage?.rawValue ?? "")
         }
         .frame(minWidth: 800, minHeight: 600)
+    }
+
+    private func pageContent<Content: View>(_ page: PageType, @ViewBuilder content: () -> Content) -> some View {
+        content()
+            .opacity(selectedPage == page ? 1 : 0)
+            .allowsHitTesting(selectedPage == page)
+            .disabled(selectedPage != page)
+            .accessibilityHidden(selectedPage != page)
     }
 }
 

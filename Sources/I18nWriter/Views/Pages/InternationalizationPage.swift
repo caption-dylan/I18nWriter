@@ -13,8 +13,6 @@ struct InternationalizationPage: View {
     @State private var isApplying = false
     
     @State private var showProjectPopup = false
-    @State private var showTemplatePopup = false
-    @State private var showLangsPopup = false
     
     @State private var showAlert = false
     @State private var alertMessage = ""
@@ -22,27 +20,22 @@ struct InternationalizationPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                SectionView(title: "基础配置") {
-                    HStack(alignment: .top, spacing: 12) {
-                        PathPickerField(
-                            label: "项目目录",
-                            value: projectPath,
-                            placeholder: "选择项目所在目录",
-                            icon: "folder",
-                            isEnabled: true,
-                            action: selectPath
-                        )
-                        PathPickerField(
-                            label: "项目",
-                            value: projectName,
-                            placeholder: "选择项目",
-                            icon: "folder.closed",
-                            isEnabled: !projectPath.isEmpty,
-                            action: { showProjectPopup = true }
-                        )
+                SectionView(title: "选择项目") {
+                    PathPickerField(
+                        label: "项目",
+                        value: projectName,
+                        placeholder: "选择项目",
+                        icon: "folder.fill",
+                        isEnabled: !projectPath.isEmpty && !isApplying,
+                        action: { showProjectPopup = true }
+                    )
+                    if projectPath.isEmpty {
+                        Text("请先在设置中选择项目目录")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
-                
+
                 SectionView(title: "翻译内容") {
                     SectionEditor(placeholder: "粘贴待翻译的键值或枚举内容", text: $contentInput, height: 144)
                 }
@@ -53,18 +46,7 @@ struct InternationalizationPage: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.regular)
-                    
-                    Button(action: { showTemplatePopup = true }) {
-                        Label("设置模板", systemImage: "text.quote")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
-                    
-                    Button(action: { showLangsPopup = true }) {
-                        Label("设置语言", systemImage: "globe")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
+
                 }
                 
                 if !generatedPrompt.isEmpty {
@@ -98,13 +80,14 @@ struct InternationalizationPage: View {
                             .disabled(logs.isEmpty)
                             
                             Button(action: {
-                                projectName = ""
                                 contentInput = ""
                                 generatedPrompt = ""
                                 translationInput = ""
                                 logs = []
+                                alertMessage = ""
+                                showAlert = false
                             }) {
-                                Label("全部重置", systemImage: "trash")
+                                Label("清空数据", systemImage: "trash")
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.regular)
@@ -125,25 +108,20 @@ struct InternationalizationPage: View {
             .padding(.top, 24)
         }
         .sheet(isPresented: $showProjectPopup) { ProjectPicker(rootPath: projectPath, selection: $projectName) }
-        .sheet(isPresented: $showTemplatePopup) { SettingsPopup(title: "编辑提示词模板", text: $promptTemplate) }
-        .sheet(isPresented: $showLangsPopup) {
-            SettingsPopup(title: "编辑目标语言 (JSON)", text: $targetLanguages, placeholder: "输入语言名称与代码的 JSON 配置")
+        .onChange(of: projectPath) { _, _ in
+            // A project selected under the old root must not be reused under a new root.
+            projectName = ""
+            generatedPrompt = ""
+            showProjectPopup = false
         }
         .alert(isPresented: $showAlert) {
             Alert(title: Text("提示"), message: Text(alertMessage), dismissButton: .default(Text("确定")))
         }
     }
     
-    private func selectPath() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        if panel.runModal() == .OK { projectPath = panel.url?.path ?? "" }
-    }
-    
     private func generatePrompt() {
         if projectPath.isEmpty {
-            alertMessage = "请先选择项目路径"
+            alertMessage = "请先在设置中选择项目目录"
             showAlert = true
             return
         }
@@ -175,7 +153,7 @@ struct InternationalizationPage: View {
     
     private func applyTranslation() {
         if projectPath.isEmpty {
-            alertMessage = "请先选择项目路径"
+            alertMessage = "请先在设置中选择项目目录"
             showAlert = true
             return
         }

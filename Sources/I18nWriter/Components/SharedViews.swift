@@ -161,30 +161,6 @@ struct LogView: View {
     }
 }
 
-struct SettingsPopup: View {
-    let title: String
-    @Binding var text: String
-    var placeholder: String = "输入模板内容，两个 %s 分别表示待翻译文本和目标语言"
-    @Environment(\.dismiss) var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(title).font(.system(size: 20, weight: .medium))
-            SectionEditor(
-                placeholder: placeholder,
-                text: $text,
-                height: 320
-            )
-            HStack {
-                Spacer()
-                Button("完成") { dismiss() }.buttonStyle(.borderedProminent)
-            }
-        }
-        .padding(24)
-        .frame(width: 600)
-    }
-}
-
 struct ProjectPicker: View {
     let rootPath: String
     @Binding var selection: String
