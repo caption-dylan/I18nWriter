@@ -7,6 +7,7 @@ xcuserdata/
 *.sqlite-wal
 *.sqlite-shm
 *.log
+*.xcworkspacedate
 
 # Generated macOS release artifacts
 /I18nWriter.app/
