@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum PageType: String, CaseIterable, Identifiable {
-    case individual = "选择项目目录翻译"
+    case individual = "选择项目翻译"
     case directory = "选择目录翻译"
     case specific = "提取合成"
     case settings = "设置"
