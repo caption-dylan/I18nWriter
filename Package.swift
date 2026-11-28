@@ -2,20 +2,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "switchNative",
+    name: "I18nWriter",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "switchNative", targets: ["switchNative"])
+        .executable(name: "I18nWriter", targets: ["I18nWriter"])
     ],
     dependencies: [
     ],
     targets: [
         .executableTarget(
-            name: "switchNative",
+            name: "I18nWriter",
             dependencies: [],
-            path: "Sources/switchNative"
+            path: "Sources/I18nWriter"
         )
     ]
 )

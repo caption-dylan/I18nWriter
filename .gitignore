@@ -7,3 +7,11 @@ xcuserdata/
 *.sqlite-wal
 *.sqlite-shm
 *.log
+
+# Generated macOS release artifacts
+/I18nWriter.app/
+/Dist/
+/dmg_staging/
+/temp.dmg
+/I18nWriter.dmg
+/icon.r

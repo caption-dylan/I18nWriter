@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-APP_NAME="switchNative"
+APP_NAME="I18nWriter"
 APP_BUNDLE="${APP_NAME}.app"
 DMG_NAME="${APP_NAME}.dmg"
 VOL_NAME="${APP_NAME}"
@@ -124,6 +124,7 @@ echo "Move Artifacts"
 echo "===================================="
 mkdir -p ${DIST_DIR}
 mv ${DMG_NAME} ${DIST_DIR}/
+rm -f "${DIST_DIR}/${APP_NAME}.zip"
 zip -r ${DIST_DIR}/${APP_NAME}.zip ${APP_BUNDLE}
 
 echo "===================================="

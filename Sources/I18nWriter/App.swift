@@ -1,7 +1,20 @@
 import SwiftUI
+import AppKit
 
 @main
-struct SwitchNativeApp: App {
+struct I18nWriterApp: App {
+    init() {
+        // Preserve user configuration when upgrading from the original bundle identifier.
+        let defaults = UserDefaults.standard
+        if let previous = defaults.persistentDomain(forName: "com.captain.switchNative") {
+            for key in ["projectPath", "promptTemplate", "targetLanguages"] {
+                if defaults.object(forKey: key) == nil, let value = previous[key] as? String {
+                    defaults.set(value, forKey: key)
+                }
+            }
+        }
+    }
+
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     var body: some Scene {
