@@ -22,7 +22,7 @@ struct MainView: View {
     @State private var selectedPage: PageType = .individual
     
     var body: some View {
-        HStack(spacing: 0) {
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -53,12 +53,9 @@ struct MainView: View {
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(width: 220)
-            .frame(maxHeight: .infinity)
-            .background(Color(nsColor: .controlBackgroundColor))
-
-            Divider()
-
+            .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 240)
+            .toolbar(removing: .sidebarToggle)
+        } detail: {
             // Keep each page mounted so opening Settings does not discard a translation draft.
             ZStack {
                 pageContent(.individual) { InternationalizationPage() }
